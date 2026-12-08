@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, liveVerificationApi, notificationsApi } from "@/api/client";
+import { agentsApi, api, liveVerificationApi, notificationsApi } from "@/api/client";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -31,6 +31,10 @@ const NOTIFICATION_POPUP_MS = 8_000;
  * theme + full historical navigation.
  */
 export function Layout() {
+  const { data: marketBriefing, isError: marketContextError } = useQuery({
+    queryKey: ["terminal-briefing"], queryFn: agentsApi.briefing, refetchInterval: 60_000,
+  });
+  const riskOn = !marketContextError && marketBriefing?.regime === "RISK_ON";
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [symbolQuery, setSymbolQuery] = useState("");
@@ -162,7 +166,7 @@ export function Layout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={`min-h-screen flex flex-col ${riskOn ? "market-risk-on" : ""}`}>
       <header className="sticky top-0 z-30 border-b border-border bg-bg/80 backdrop-blur">
         <div className="mx-auto max-w-[1400px] px-6 h-14 flex items-center gap-6">
           <NavLink to="/" className="font-semibold tracking-tight text-fg">
